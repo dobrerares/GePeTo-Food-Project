@@ -40,13 +40,10 @@ STEPS = [
     ("new", None, None, None),
     ("chat", "Suggest a vegetarian dinner below 600 kcal with at least 20 g of protein.",
      lambda r: r["kind"] in ("answer", "fallback") and "recipe:r24" in [s["source_id"] for s in r["sources"]]
-     and "430" in r["text"],
-     "suggests r24 Tofu vegetable stir-fry, 430 kcal, with the recipe as a source"),
-    ("chat", "I ate one serving of the tofu vegetable stir-fry for dinner, log it.",
-     lambda r: r["pending"] is not None and r["preview"] is not None and "430" in r["text"]
-     and "reply yes or no" in r["text"].lower(),
-     "the meal (430 kcal) with Save / Cancel buttons; nothing saved yet"),
-    ("save", None, lambda r: r["kind"] == "saved", "saved after the Save button"),
+     and "430" in r["text"] and r["pending"] is not None and r["preview"] is not None,
+     "suggests r24 Tofu vegetable stir-fry, 430 kcal, with the recipe as a source and a Save button "
+     "(1 serving); nothing saved yet"),
+    ("save", None, lambda r: r["kind"] == "saved" and "430" in r["text"], "saved (430 kcal) after the Save button"),
     ("new", None, None, None),
     ("chat", "How many calories do I have left today?",
      lambda r: "1370" in r["text"].replace(",", ""),
