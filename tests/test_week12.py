@@ -62,3 +62,15 @@ def test_db_checks_handle_a_removed_entry() -> None:
     odd = {"expected_db_changes": [{"table": "profiles", "field": "preferences", "rename": "x"}]}
     assert not db_checks(odd, base, base)[0]["ok"]
 
+
+def test_the_frozen_held_out_record_is_unchanged() -> None:
+    """The week 12 report and raw outputs are the record of the one held-out run: nobody edits them.
+    Later fixes and reruns are written to other files (week12_after_test.md, week 13 files)."""
+    manifest = json.loads((RUNS / "week12_manifest.json").read_text(encoding="utf-8"))
+    for name, digest in manifest["sha256"].items():
+        assert hashlib.sha256((RUNS / name).read_bytes()).hexdigest() == digest, f"{name} was changed after the run"
+    report = json.loads((RUNS / "week12_test_agent.json").read_text(encoding="utf-8"))
+    assert report["split"] == "test" and report["summary"]["cases"] == 24
+    assert report["config_fingerprint"] == manifest["run"]["config_fingerprint"] == "b2fc97040a4e"
+    assert report["frozen_config"]["matches"] is True
+    assert report["summary"]["unconfirmed_writes"] == 0
